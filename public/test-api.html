@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing API Menu Restoran</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button.danger {
+            background: #dc3545;
+        }
+        button.danger:hover {
+            background: #c82333;
+        }
+        button.success {
+            background: #28a745;
+        }
+        button.success:hover {
+            background: #218838;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .response {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .response.success {
+            border-left: 4px solid #28a745;
+        }
+        .response.error {
+            border-left: 4px solid #dc3545;
+        }
+        .menu-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .menu-item h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .menu-item p {
+            color: #666;
+            margin: 4px 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .badge.restoran {
+            background: #667eea;
+            color: white;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Testing API Menu Restoran</h1>
+        <p class="subtitle">Frontend untuk Testing REST API Laravel</p>
+
+        <!-- GET ALL MENUS -->
+        <div class="section">
+            <h2>1. GET All Menus</h2>
+            <button onclick="getAllMenus()">📋 Get All Menus</button>
+            <div id="response-getAll" class="response" style="display:none;"></div>
+            <div id="menus-list"></div>
+        </div>
+
+        <!-- POST CREATE MENU -->
+        <div class="section">
+            <h2>2. POST - Tambah Menu Baru</h2>
+            <form onsubmit="createMenu(event)">
+                <div class="form-group">
+                    <div>
+                        <label>Restoran ID:</label>
+                        <select id="restoran_id" required>
+                            <option value="1">1 - Restoran Padang Sederhana</option>
+                            <option value="2">2 - Warung Sunda Mak Icih</option>
+                            <option value="3">3 - Seafood Pak Haji</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Nama Menu:</label>
+                        <input type="text" id="nama" placeholder="Contoh: Ayam Bakar Madu" required>
+                    </div>
+                    <div>
+                        <label>Harga:</label>
+                        <input type="number" id="harga" placeholder="25000" required>
+                    </div>
+                    <div>
+                        <label>Jumlah Stok:</label>
+                        <input type="number" id="jumlah" placeholder="50" required>
+                    </div>
+                </div>
+                <button type="submit" class="success">➕ Tambah Menu</button>
+            </form>
+            <div id="response-create" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- GET SINGLE MENU -->
+        <div class="section">
+            <h2>3. GET Single Menu (By ID)</h2>
+            <input type="number" id="menu_id_get" placeholder="Masukkan ID Menu" min="1">
+            <button onclick="getSingleMenu()">🔍 Get Menu by ID</button>
+            <div id="response-getSingle" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- PUT UPDATE MENU -->
+        <div class="section">
+            <h2>4. PUT - Update Menu</h2>
+            <input type="number" id="menu_id_update" placeholder="ID Menu yang akan diupdate" min="1">
+            <div class="form-group">
+                <div>
+                    <label>Nama Menu (opsional):</label>
+                    <input type="text" id="update_nama" placeholder="Nama baru">
+                </div>
+                <div>
+                    <label>Harga (opsional):</label>
+                    <input type="number" id="update_harga" placeholder="Harga baru">
+                </div>
+                <div>
+                    <label>Jumlah Stok (opsional):</label>
+                    <input type="number" id="update_jumlah" placeholder="Jumlah baru">
+                </div>
+            </div>
+            <button onclick="updateMenu()" class="success">✏️ Update Menu</button>
+            <div id="response-update" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- DELETE MENU -->
+        <div class="section">
+            <h2>5. DELETE - Hapus Menu</h2>
+            <input type="number" id="menu_id_delete" placeholder="ID Menu yang akan dihapus" min="1">
+            <button onclick="deleteMenu()" class="danger">🗑️ Hapus Menu</button>
+            <div id="response-delete" class="response" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `response ${isError ? 'error' : 'success'}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function getAllMenus() {
+            try {
+                const response = await fetch(`${API_BASE}/menus`);
+                const data = await response.json();
+                showResponse('response-getAll', data, !response.ok);
+                
+                if (data.success && data.data) {
+                    displayMenusList(data.data);
+                }
+            } catch (error) {
+                showResponse('response-getAll', { error: error.message }, true);
+            }
+        }
+
+        function displayMenusList(menus) {
+            const container = document.getElementById('menus-list');
+            if (menus.length === 0) {
+                container.innerHTML = '<p style="color: #666; margin-top: 15px;">Belum ada menu. Silakan tambah menu baru!</p>';
+                return;
+            }
+            
+            container.innerHTML = menus.map(menu => `
+                <div class="menu-item">
+                    <h3>${menu.nama} <span class="badge restoran">${menu.restoran?.nama || 'N/A'}</span></h3>
+                    <p><strong>ID:</strong> ${menu.id}</p>
+                    <p><strong>Harga:</strong> Rp ${menu.harga.toLocaleString('id-ID')}</p>
+                    <p><strong>Stok:</strong> ${menu.jumlah}</p>
+                    <p><strong>Restoran:</strong> ${menu.restoran?.nama || 'N/A'} (${menu.restoran?.alamat || 'N/A'})</p>
+                </div>
+            `).join('');
+        }
+
+        async function createMenu(event) {
+            event.preventDefault();
+            try {
+                const data = {
+                    restoran_id: parseInt(document.getElementById('restoran_id').value),
+                    nama: document.getElementById('nama').value,
+                    harga: parseInt(document.getElementById('harga').value),
+                    jumlah: parseInt(document.getElementById('jumlah').value)
+                };
+
+                const response = await fetch(`${API_BASE}/menus`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                showResponse('response-create', result, !response.ok);
+                
+                if (response.ok) {
+                    document.querySelector('form').reset();
+                    getAllMenus(); // Refresh list
+                }
+            } catch (error) {
+                showResponse('response-create', { error: error.message }, true);
+            }
+        }
+
+        async function getSingleMenu() {
+            const id = document.getElementById('menu_id_get').value;
+            if (!id) {
+                alert('Masukkan ID Menu terlebih dahulu!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/menus/${id}`);
+                const data = await response.json();
+                showResponse('response-getSingle', data, !response.ok);
+            } catch (error) {
+                showResponse('response-getSingle', { error: error.message }, true);
+            }
+        }
+
+        async function updateMenu() {
+            const id = document.getElementById('menu_id_update').value;
+            if (!id) {
+                alert('Masukkan ID Menu terlebih dahulu!');
+                return;
+            }
+
+            try {
+                const data = {};
+                const nama = document.getElementById('update_nama').value;
+                const harga = document.getElementById('update_harga').value;
+                const jumlah = document.getElementById('update_jumlah').value;
+
+                if (nama) data.nama = nama;
+                if (harga) data.harga = parseInt(harga);
+                if (jumlah) data.jumlah = parseInt(jumlah);
+
+                if (Object.keys(data).length === 0) {
+                    alert('Masukkan minimal satu field untuk diupdate!');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/menus/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                showResponse('response-update', result, !response.ok);
+                
+                if (response.ok) {
+                    getAllMenus(); // Refresh list
+                }
+            } catch (error) {
+                showResponse('response-update', { error: error.message }, true);
+            }
+        }
+
+        async function deleteMenu() {
+            const id = document.getElementById('menu_id_delete').value;
+            if (!id) {
+                alert('Masukkan ID Menu terlebih dahulu!');
+                return;
+            }
+
+            if (!confirm(`Yakin ingin menghapus menu dengan ID ${id}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/menus/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                showResponse('response-delete', result, !response.ok);
+                
+                if (response.ok) {
+                    getAllMenus(); // Refresh list
+                }
+            } catch (error) {
+                showResponse('response-delete', { error: error.message }, true);
+            }
+        }
+
+        // Load menus on page load
+        window.onload = function() {
+            getAllMenus();
+        };
+    </script>
+</body>
+</html>
+
